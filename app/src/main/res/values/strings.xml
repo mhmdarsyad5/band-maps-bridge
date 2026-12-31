@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Band Maps</string>
+    <string name="service_label">Band Maps Listener</string>
+    <string name="app_subtitle">Navigasi Google Maps ke Huawei Band 11 / 11 Pro</string>
+    <string name="enable_bridge">Aktifkan Jembatan Navigasi</string>
+    <string name="enable_bridge_desc">Teruskan petunjuk arah Google Maps secara otomatis</string>
+    <string name="test_send">Tes Kirim ke Band 11</string>
+    <string name="open_listener_settings">Buka Akses Notifikasi</string>
+    <string name="grant_post_notif">Izinkan Notifikasi HP</string>
+    <string name="interval_label">Jeda update jarak (anti-spam getar)</string>
+    <string name="preview_header">Preview Tampilan di Band 11</string>
+    <string name="preview_empty">Belum ada navigasi terkirim. Tekan "Tes Kirim" untuk mencoba.</string>
+    <string name="huawei_tip_title">Checklist Huawei Health</string>
+    <string name="huawei_tip_body">Buka Huawei Health → Perangkat → Huawei Band 11 → Notifikasi → aktifkan \"Band Maps\".</string>
+    <string name="debug_toggle">Lihat Log Mentah Google Maps</string>
+</resources>
