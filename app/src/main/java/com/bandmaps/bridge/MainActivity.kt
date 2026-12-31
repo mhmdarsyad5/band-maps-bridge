@@ -87,8 +87,8 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val testTitle = "→ 200 m"
-            val testBody = "Belok kanan ke Jl. Sudirman (Tes Band 11)"
+            val testTitle = "12 mnt (4,5 km)"
+            val testBody = "←  210 m\nBELOK KIRI\nJl. Dokter Cipto"
             val sent = BandNotifier.sendToBand(this, testTitle, testBody)
             if (sent) {
                 BridgePrefs.saveLastPreview(this, testTitle, testBody)
@@ -123,8 +123,8 @@ class MainActivity : AppCompatActivity() {
             binding.tvPreviewTitle.text = title
             binding.tvPreviewBody.text = body
         } else {
-            binding.tvPreviewTitle.text = "→ 200 m"
-            binding.tvPreviewBody.text = getString(R.string.preview_empty)
+            binding.tvPreviewTitle.text = "12 mnt (4,5 km)"
+            binding.tvPreviewBody.text = "←  210 m\nBELOK KIRI\nJl. Dokter Cipto"
         }
 
         val raw = BridgePrefs.getLastRawLog(this)

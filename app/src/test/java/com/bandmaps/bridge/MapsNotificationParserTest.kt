@@ -8,7 +8,7 @@ import org.junit.Test
 class MapsNotificationParserTest {
 
     @Test
-    fun `parses Indonesian right turn with distance, shortened street, and ETA`() {
+    fun `parses Indonesian right turn in Option A layout with ETA title`() {
         val result = MapsNotificationParser.parse(
             title = "200 m • Belok kanan ke Jalan Sudirman",
             text = "Menuju Jl. Thamrin",
@@ -19,12 +19,12 @@ class MapsNotificationParserTest {
         assertNotNull(result)
         assertEquals("→", result!!.arrow)
         assertEquals("200 m", result.distance)
-        assertEquals("→  200 m", result.formattedTitle)
-        assertEquals("Belok kanan\nJl. Sudirman\n12 mnt (4,5 km)", result.formattedBody)
+        assertEquals("12 mnt (4,5 km)", result.formattedTitle)
+        assertEquals("→  200 m\nBELOK KANAN\nJl. Sudirman", result.formattedBody)
     }
 
     @Test
-    fun `parses English left turn with title distance and text instruction`() {
+    fun `parses English left turn with fallback title when subText is null`() {
         val result = MapsNotificationParser.parse(
             title = "1.2 km",
             text = "Turn left onto Main St",
@@ -35,8 +35,8 @@ class MapsNotificationParserTest {
         assertNotNull(result)
         assertEquals("←", result!!.arrow)
         assertEquals("1.2 km", result.distance)
-        assertEquals("←  1.2 km", result.formattedTitle)
-        assertEquals("Turn left\nMain St", result.formattedBody)
+        assertEquals("Google Maps", result.formattedTitle)
+        assertEquals("←  1.2 km\nTURN LEFT\nMain St", result.formattedBody)
     }
 
     @Test

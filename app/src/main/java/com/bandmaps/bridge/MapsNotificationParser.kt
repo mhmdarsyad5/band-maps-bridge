@@ -56,8 +56,9 @@ object MapsNotificationParser {
         val instruction = extractInstruction(rawTitle, rawText, distance)
         if (instruction.isBlank() && distance.isBlank()) return null
 
-        val formattedTitle = if (distance.isNotEmpty()) "$arrow  $distance" else "$arrow Navigasi"
-        val formattedBody = formatBodyForBand(instruction.ifBlank { combined }, subText)
+        val eta = subText?.trim().orEmpty()
+        val formattedTitle = if (eta.isNotBlank()) eta else "Google Maps"
+        val formattedBody = formatOptionABody(arrow, distance, instruction.ifBlank { combined })
 
         return ParsedNav(
             arrow = arrow,
@@ -68,23 +69,29 @@ object MapsNotificationParser {
         )
     }
 
-    private fun formatBodyForBand(instruction: String, subText: String?): String {
+    private fun formatOptionABody(arrow: String, distance: String, instruction: String): String {
         val shortened = instruction
             .replace(Regex("""\bJalan\b""", RegexOption.IGNORE_CASE), "Jl.")
             .replace(Regex("""\s+"""), " ")
             .trim()
 
-        val mainLines = splitActionAndStreet(shortened)
-        val eta = subText?.trim().orEmpty()
+        val headerLine = if (distance.isNotEmpty()) "$arrow  $distance" else "$arrow  Navigasi"
+        val (action, street) = splitActionAndStreet(shortened)
 
-        return if (eta.isNotBlank() && !mainLines.contains(eta)) {
-            "$mainLines\n$eta"
-        } else {
-            mainLines
+        return buildString {
+            append(headerLine)
+            if (action.isNotBlank()) {
+                append('\n')
+                append(action.uppercase())
+            }
+            if (street.isNotBlank()) {
+                append('\n')
+                append(street)
+            }
         }.take(140)
     }
 
-    private fun splitActionAndStreet(text: String): String {
+    private fun splitActionAndStreet(text: String): Pair<String, String> {
         val lower = text.lowercase()
         for (connector in splitConnectors) {
             val idx = lower.indexOf(connector)
@@ -92,11 +99,11 @@ object MapsNotificationParser {
                 val action = text.substring(0, idx).trim()
                 val street = text.substring(idx + connector.length).trim()
                 if (action.isNotBlank() && street.isNotBlank()) {
-                    return "$action\n$street"
+                    return action to street
                 }
             }
         }
-        return text
+        return text to ""
     }
 
     private fun detectArrow(lower: String): String {
