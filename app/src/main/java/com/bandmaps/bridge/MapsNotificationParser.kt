@@ -29,6 +29,8 @@ object MapsNotificationParser {
         "menuju", "toward", "onto", "ke jl", "di jl"
     )
 
+    private val splitConnectors = listOf(" ke ", " menuju ", " onto ", " toward ")
+
     fun parse(
         title: String?,
         text: String?,
@@ -54,8 +56,8 @@ object MapsNotificationParser {
         val instruction = extractInstruction(rawTitle, rawText, distance)
         if (instruction.isBlank() && distance.isBlank()) return null
 
-        val formattedTitle = if (distance.isNotEmpty()) "$arrow $distance" else "$arrow Navigasi"
-        val formattedBody = instruction.ifBlank { combined }.take(120)
+        val formattedTitle = if (distance.isNotEmpty()) "$arrow  $distance" else "$arrow Navigasi"
+        val formattedBody = formatBodyForBand(instruction.ifBlank { combined }, subText)
 
         return ParsedNav(
             arrow = arrow,
@@ -64,6 +66,37 @@ object MapsNotificationParser {
             formattedTitle = formattedTitle,
             formattedBody = formattedBody
         )
+    }
+
+    private fun formatBodyForBand(instruction: String, subText: String?): String {
+        val shortened = instruction
+            .replace(Regex("""\bJalan\b""", RegexOption.IGNORE_CASE), "Jl.")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+
+        val mainLines = splitActionAndStreet(shortened)
+        val eta = subText?.trim().orEmpty()
+
+        return if (eta.isNotBlank() && !mainLines.contains(eta)) {
+            "$mainLines\n$eta"
+        } else {
+            mainLines
+        }.take(140)
+    }
+
+    private fun splitActionAndStreet(text: String): String {
+        val lower = text.lowercase()
+        for (connector in splitConnectors) {
+            val idx = lower.indexOf(connector)
+            if (idx > 0) {
+                val action = text.substring(0, idx).trim()
+                val street = text.substring(idx + connector.length).trim()
+                if (action.isNotBlank() && street.isNotBlank()) {
+                    return "$action\n$street"
+                }
+            }
+        }
+        return text
     }
 
     private fun detectArrow(lower: String): String {
