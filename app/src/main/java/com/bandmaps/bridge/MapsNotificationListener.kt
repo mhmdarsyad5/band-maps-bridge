@@ -57,6 +57,7 @@ class MapsNotificationListener : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         if (sbn != null && sbn.packageName in mapsPackages) {
             throttler.reset()
+            BandNotifier.clearAll(this)
         }
     }
 }

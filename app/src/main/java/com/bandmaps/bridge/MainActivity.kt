@@ -1,10 +1,13 @@
 package com.bandmaps.bridge
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.SharedPreferences
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
 import android.widget.Toast
@@ -54,16 +57,16 @@ class MainActivity : AppCompatActivity() {
         }
 
         when (BridgePrefs.getThrottleSeconds(this)) {
-            3 -> binding.chip3s.isChecked = true
+            5 -> binding.chip5s.isChecked = true
             10 -> binding.chip10s.isChecked = true
-            else -> binding.chip5s.isChecked = true
+            else -> binding.chipSmart.isChecked = true
         }
 
         binding.chipGroupInterval.setOnCheckedStateChangeListener { _, checkedIds ->
             val seconds = when (checkedIds.firstOrNull()) {
-                R.id.chip3s -> 3
+                R.id.chip5s -> 5
                 R.id.chip10s -> 10
-                else -> 5
+                else -> 0
             }
             BridgePrefs.setThrottleSeconds(this, seconds)
         }
@@ -76,6 +79,14 @@ class MainActivity : AppCompatActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 postNotifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+        }
+
+        @SuppressLint("BatteryLife")
+        binding.btnBatteryOpt.setOnClickListener {
+            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                data = Uri.parse("package:$packageName")
+            }
+            startActivity(intent)
         }
 
         binding.btnTestSend.setOnClickListener {
@@ -106,11 +117,17 @@ class MainActivity : AppCompatActivity() {
         val hasListener = NotificationManagerCompat.getEnabledListenerPackages(this)
             .contains(packageName)
         val hasPost = BandNotifier.hasPostPermission(this)
+        val powerManager = getSystemService(POWER_SERVICE) as PowerManager
+        val isBatteryUnrestricted = powerManager.isIgnoringBatteryOptimizations(packageName)
 
         binding.btnPostNotif.visibility = if (hasPost) View.GONE else View.VISIBLE
+        binding.btnBatteryOpt.visibility = if (isBatteryUnrestricted) View.GONE else View.VISIBLE
 
         binding.tvPermissionStatus.text = when {
-            hasListener && hasPost -> "✓ Siap dipakai: Akses notifikasi aktif"
+            hasListener && hasPost && isBatteryUnrestricted ->
+                "✓ Siap dipakai: Akses notifikasi & baterai optimal"
+            hasListener && hasPost ->
+                "✓ Akses aktif (disarankan matikan pembatasan baterai)"
             !hasListener -> "⚠ Belum aktif: Izinkan 'Band Maps Listener' di Akses Notifikasi"
             else -> "⚠ Izinkan notifikasi HP agar bisa diteruskan ke Band 11"
         }

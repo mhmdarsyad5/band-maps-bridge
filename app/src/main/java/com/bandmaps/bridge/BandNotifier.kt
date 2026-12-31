@@ -83,4 +83,12 @@ object BandNotifier {
         manager.notify(nextId, notification)
         return true
     }
+
+    fun clearAll(context: Context) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        for (offset in 0 until ID_COUNT) {
+            manager.cancel(BASE_ID + offset)
+        }
+        lastPostedId = null
+    }
 }
