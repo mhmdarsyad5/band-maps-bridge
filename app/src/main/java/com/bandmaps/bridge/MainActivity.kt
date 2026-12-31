@@ -50,6 +50,7 @@ class MainActivity : AppCompatActivity() {
         BridgePrefs.prefs(this).unregisterOnSharedPreferenceChangeListener(prefsListener)
     }
 
+    @SuppressLint("BatteryLife")
     private fun setupControls() {
         binding.switchEnable.isChecked = BridgePrefs.isEnabled(this)
         binding.switchEnable.setOnCheckedChangeListener { _, isChecked ->
@@ -81,7 +82,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        @SuppressLint("BatteryLife")
         binding.btnBatteryOpt.setOnClickListener {
             val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                 data = Uri.parse("package:$packageName")
